@@ -1,3 +1,7 @@
+# DOOM WAD files — proprietary, do not commit
+*.WAD
+*.wad
+
 *.o
 *.obj
 *.exe
@@ -9,5 +13,7 @@
 Debug/
 Release/
 Build/
-doomgeneric
 doomgeneric.map
+doomgeneric/doom.js
+doomgeneric/doom.wasm
+doomgeneric/doom.data

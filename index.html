@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DOOM</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #000;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      image-rendering: pixelated;
+    }
+
+    /* Loading status — centered, shown until DOOM starts */
+    #status {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: monospace;
+      font-size: 16px;
+      letter-spacing: 2px;
+      color: #ccc;
+      background: #000;
+      z-index: 10;
+      pointer-events: none;
+    }
+    #status.hidden { display: none; }
+
+    /* Key menu — top left */
+    #keymenu {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 20;
+      font-family: monospace;
+      font-size: 12px;
+    }
+
+    #keymenu-toggle {
+      background: rgba(0,0,0,0.7);
+      color: #f80;
+      border: 1px solid #f80;
+      padding: 4px 10px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      font-family: monospace;
+      font-size: 12px;
+    }
+
+    #keymenu-body {
+      display: none;
+      margin-top: 4px;
+      background: rgba(0,0,0,0.85);
+      border: 1px solid #333;
+      padding: 10px 14px;
+      color: #ccc;
+      line-height: 1.9;
+      min-width: 200px;
+    }
+    #keymenu-body.open { display: block; }
+
+    #keymenu-body table { border-collapse: collapse; width: 100%; }
+    #keymenu-body td { padding: 1px 8px 1px 0; }
+    #keymenu-body td:first-child { color: #f80; white-space: nowrap; }
+  </style>
+</head>
+<body>
+
+  <div id="status">Loading DOOM...</div>
+
+  <div id="keymenu">
+    <button id="keymenu-toggle" onclick="toggleMenu()">⌨ KEYS</button>
+    <div id="keymenu-body">
+      <table>
+        <tr><td>W / ↑</td><td>Move forward</td></tr>
+        <tr><td>S / ↓</td><td>Move back</td></tr>
+        <tr><td>A / ←</td><td>Turn left</td></tr>
+        <tr><td>D / →</td><td>Turn right</td></tr>
+        <tr><td>Ctrl</td><td>Fire</td></tr>
+        <tr><td>Space</td><td>Use / Open</td></tr>
+        <tr><td>Shift</td><td>Run</td></tr>
+        <tr><td>1–5</td><td>Weapons</td></tr>
+        <tr><td>Alt + ←/→</td><td>Strafe</td></tr>
+        <tr><td>Esc</td><td>Menu</td></tr>
+        <tr><td>Enter</td><td>Confirm</td></tr>
+        <tr><td>F1</td><td>Help</td></tr>
+        <tr><td>F2</td><td>Save</td></tr>
+        <tr><td>F3</td><td>Load</td></tr>
+        <tr><td>F5</td><td>Detail</td></tr>
+        <tr><td>F6</td><td>Quick save</td></tr>
+        <tr><td>F9</td><td>Quick load</td></tr>
+        <tr><td>F10</td><td>Quit</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <canvas id="canvas" width="640" height="400"></canvas>
+
+  <script src="doomgeneric/doom.js"></script>
+  <script src="doom-api.js"></script>
+  <script>
+    function toggleMenu() {
+      document.getElementById('keymenu-body').classList.toggle('open');
+    }
+
+    DoomAPI.start({
+      canvas: document.getElementById('canvas'),
+      status: document.getElementById('status'),
+    }).then(() => {
+      document.getElementById('status').classList.add('hidden');
+    }).catch(err => {
+      console.error('DOOM failed to start:', err);
+    });
+  </script>
+</body>
+</html>

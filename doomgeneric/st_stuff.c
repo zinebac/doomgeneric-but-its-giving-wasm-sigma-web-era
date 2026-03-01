@@ -420,7 +420,7 @@ void ST_refreshBackground(void)
     {
         V_UseBuffer(st_backing_screen);
 
-	V_DrawPatch(ST_X, 0, sbar);
+	if (sbar) V_DrawPatch(ST_X, 0, sbar);
 
 	if (netgame)
 	    V_DrawPatch(ST_FX, 0, faceback);
@@ -1161,7 +1161,11 @@ static void ST_loadUnloadGraphics(load_callback_t callback)
 
 static void ST_loadCallback(char *lumpname, patch_t **variable)
 {
-    *variable = W_CacheLumpName(lumpname, PU_STATIC);
+    int lump = W_CheckNumForName(lumpname);
+    if (lump >= 0)
+        *variable = W_CacheLumpNum(lump, PU_STATIC);
+    else
+        *variable = NULL;
 }
 
 void ST_loadGraphics(void)

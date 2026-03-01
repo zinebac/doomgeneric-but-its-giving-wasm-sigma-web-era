@@ -1,67 +1,95 @@
-# doomgeneric
-The purpose of doomgeneric is to make porting Doom easier.
-Of course Doom is already portable but with doomgeneric it is possible with just a few functions.
+# doomgeneric — Emscripten/WASM web port
 
-To try it you will need a WAD file (game data). If you don't own the game, shareware version is freely available (doom1.wad).
+A fork of [ozkl/doomgeneric](https://github.com/ozkl/doomgeneric) that adds a JavaScript API for embedding and controlling DOOM in the browser via WebAssembly.
 
-# porting
-Create a file named doomgeneric_yourplatform.c and just implement these functions to suit your platform.
-* DG_Init
-* DG_DrawFrame
-* DG_SleepMs
-* DG_GetTicksMs
-* DG_GetKey
+Build once with your own WAD, then serve and play. Browsers block WASM from `file://`, so a local server is required.
 
-|Functions            |Description|
-|---------------------|-----------|
-|DG_Init              |Initialize your platfrom (create window, framebuffer, etc...).
-|DG_DrawFrame         |Frame is ready in DG_ScreenBuffer. Copy it to your platform's screen.
-|DG_SleepMs           |Sleep in milliseconds.
-|DG_GetTicksMs        |The ticks passed since launch in milliseconds.
-|DG_GetKey            |Provide keyboard events.
-|DG_SetWindowTitle    |Not required. This is for setting the window title as Doom sets this from WAD file.
+## Screenshots
 
-### main loop
-At start, call doomgeneric_Create().
+![Start screen](screenshots/start-screen.png)
+![Gameplay](screenshots/gameplay-1.png)
+![Gameplay 2](screenshots/gameplay2.png)
 
-In a loop, call doomgeneric_Tick().
+## Running
 
-In simplest form:
-```
-int main(int argc, char **argv)
-{
-    doomgeneric_Create(argc, argv);
+```bash
+# Python
+python3 -m http.server 8080
 
-    while (1)
-    {
-        doomgeneric_Tick();
-    }
-    
-    return 0;
-}
+# Node
+npx serve .
 ```
 
-# sound
-Sound is much harder to implement! If you need sound, take a look at SDL port. It fully supports sound and music! Where to start? Define FEATURE_SOUND, assign DG_sound_module and DG_music_module.
+Then open http://localhost:8080.
 
-# platforms
-Ported platforms include Windows, X11, SDL, emscripten. Just look at (doomgeneric_win.c, doomgeneric_xlib.c, doomgeneric_sdl.c).
-Makefiles provided for each platform.
+## WAD file
 
-## emscripten
-You can try it directly here:
-https://ozkl.github.io/doomgeneric/
+Place your DOOM WAD in the project root as `DOOM.WAD` before building:
 
-emscripten port is based on SDL port, so it supports sound and music! For music, timidity backend is used.
+- **Shareware (free):** Download `doom1.wad` and rename it to `DOOM.WAD`
+- **Full game:** Copy your `DOOM.WAD` from a purchased copy (Steam / GOG)
 
-## Windows
-![Windows](screenshots/windows.png)
+> `DOOM.WAD` and the compiled build artifacts (`doom.js`, `doom.wasm`, `doom.data`) are not included. The game data is proprietary and owned by id Software / Bethesda Softworks — do not commit it.
 
-## X11 - Ubuntu
-![Ubuntu](screenshots/ubuntu.png)
+## Controls
 
-## X11 - FreeBSD
-![FreeBSD](screenshots/freebsd.png)
+| Key | Action |
+|-----|--------|
+| WASD / Arrow keys | Move / Turn |
+| Ctrl | Fire |
+| Space | Use / Open |
+| Shift | Run |
+| Esc | Menu |
 
-## SDL
-![SDL](screenshots/sdl.png)
+## What changed from upstream
+
+**`doomgeneric/doomgeneric_emscripten.c`** — texture format fixed to `SDL_PIXELFORMAT_ARGB8888` + `SDL_TEXTUREACCESS_STREAMING` (matches DOOM's framebuffer layout), and a null guard added in `st_stuff.c` to prevent crashes when WAD lumps are missing.
+
+**Added files:**
+- `index.html` — browser front-end
+- `doom-api.js` — JavaScript API wrapping the WASM module
+- `doomgeneric/Makefile.doom` — Emscripten build configuration
+
+## DoomAPI
+
+`doom-api.js` starts DOOM and handles iframe embedding.
+
+```js
+// Same-page usage
+DoomAPI.start({ canvas, status });
+
+// Cross-origin iframe via postMessage (SDL keycodes)
+iframe.contentWindow.postMessage({ type: 'doom_key_down', key: 13 }, '*');
+iframe.contentWindow.postMessage({ type: 'doom_key_up',   key: 13 }, '*');
+```
+
+| | Description |
+|---|---|
+| `DoomAPI.start({ canvas, status })` | Load and start DOOM |
+| `DoomAPI.Keys` | SDL keycode constants for postMessage consumers |
+
+Keyboard input for same-page use is handled natively by Emscripten's SDL2 bridge — just click the canvas and play. postMessage dispatches synthetic `KeyboardEvent`s that the same bridge picks up, so no C exports are required.
+
+## Building
+
+```bash
+# 1. Install Emscripten: https://emscripten.org/docs/getting_started/downloads.html
+# 2. Place DOOM.WAD in the project root
+cd doomgeneric
+make -f Makefile.doom
+```
+
+This produces `doom.js`, `doom.wasm`, and `doom.data` in `doomgeneric/`. Then serve the project root.
+
+---
+
+## Credits
+
+- **doomgeneric** by [ozkl](https://github.com/ozkl/doomgeneric)
+- **DOOM** source code originally released by John Carmack / id Software (1997)
+
+## License
+
+GNU General Public License v2.0 — see [LICENSE](LICENSE).
+
+The original doomgeneric project and the DOOM source code are licensed under GPL v2. This fork inherits that license. The LICENSE file is unchanged from upstream.
