@@ -83,6 +83,17 @@ const DoomAPI = (() => {
         canvas,
         locateFile: path => `doomgeneric/${path}`,
         arguments: ['-iwad', 'DOOM.WAD', '-nomusic'],
+        // Quit Game (and fatal errors) end in exit(); tell an embedding page so it can close its window
+        instantiateWasm(imports, done) {
+          const original = imports.env.exit;
+          imports.env.exit = status => {
+            if (window.parent !== window) window.parent.postMessage({ type: 'doom_exit', status }, '*');
+            return original(status);
+          };
+          WebAssembly.instantiateStreaming(fetch('doomgeneric/doom.wasm'), imports)
+            .then(({ instance, module }) => done(instance, module));
+          return {};
+        },
         print:    text => console.log('[doom]', text),
         printErr: text => console.error('[doom]', text),
       });
